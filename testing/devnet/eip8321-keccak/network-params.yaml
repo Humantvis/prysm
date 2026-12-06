@@ -1,0 +1,24 @@
+participants:
+  - el_type: geth
+    el_image: ethpandaops/geth:heze-devnet-2-66af2fe
+    cl_type: prysm
+    cl_image: ghcr.io/humantvis/prysm-beacon:eip8321-keccak-minimal
+    vc_image: ghcr.io/humantvis/prysm-validator:eip8321-keccak-minimal
+    vc_extra_params:
+      - --enable-beacon-rest-api
+    supernode: true
+    count: 2
+    validator_count: 64
+
+network_params:
+  preset: minimal
+  genesis_delay: 90
+  electra_fork_epoch: 0
+  fulu_fork_epoch: 0
+  gloas_fork_epoch: 0
+  heze_fork_epoch: 18446744073709551615
+  eip8321_fork_epoch: 4
+  eip8321_fork_version: '0xe8322001'
+
+additional_services: []
+wait_for_finalization: false

@@ -184,3 +184,18 @@ func TestProgressiveStateSchemaForVersion_Unsupported(t *testing.T) {
 	require.Equal(t, false, ok)
 	require.IsNil(t, schema)
 }
+
+func TestEip8321ProgressiveStateSchema(t *testing.T) {
+	schema, ok := ProgressiveStateSchemaForVersion(version.Eip8321)
+	require.Equal(t, true, ok)
+	require.Equal(t, 48, len(schema.Fields()))
+	require.Equal(t, 48, len(schema.ActiveFields()))
+	for _, active := range schema.ActiveFields() {
+		require.Equal(t, true, active)
+	}
+	for _, field := range schema.Fields() {
+		index, found := schema.GetFieldIndex(field)
+		require.Equal(t, true, found)
+		require.Equal(t, field.RealPosition(), index)
+	}
+}

@@ -12,6 +12,7 @@ import (
 	"github.com/OffchainLabs/prysm/v7/beacon-chain/core/altair"
 	"github.com/OffchainLabs/prysm/v7/beacon-chain/core/capella"
 	"github.com/OffchainLabs/prysm/v7/beacon-chain/core/deneb"
+	"github.com/OffchainLabs/prysm/v7/beacon-chain/core/eip8321"
 	"github.com/OffchainLabs/prysm/v7/beacon-chain/core/electra"
 	e "github.com/OffchainLabs/prysm/v7/beacon-chain/core/epoch"
 	"github.com/OffchainLabs/prysm/v7/beacon-chain/core/epoch/precompute"
@@ -76,6 +77,13 @@ func ExecuteStateTransition(
 	set, postState, err := ExecuteStateTransitionNoVerifyAnySig(ctx, state, signed)
 	if err != nil {
 		return nil, errors.Wrap(err, "could not execute state transition")
+	}
+
+	// EIP-8321: a block whose proposer reveals through the hash chain has no BLS
+	// randao signature, so a block without attestations or BLS changes can have an
+	// empty batch. An empty batch has nothing to reject, but blst reports it as invalid.
+	if len(set.Signatures) == 0 {
+		return postState, nil
 	}
 
 	var valid bool
@@ -432,6 +440,14 @@ func UpgradeState(ctx context.Context, state state.BeaconState) (state.BeaconSta
 		if err != nil {
 			tracing.AnnotateError(span, err)
 			return nil, fmt.Errorf("upgrade state to Gloas: %w", err)
+		}
+		upgraded = true
+	}
+
+	if time.CanUpgradeToEip8321(slot) {
+		state, err = eip8321.UpgradeToEip8321(state)
+		if err != nil {
+			return nil, err
 		}
 		upgraded = true
 	}

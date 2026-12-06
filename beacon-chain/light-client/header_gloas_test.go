@@ -154,7 +154,7 @@ func TestBlockToLightClientHeader_GloasErrors(t *testing.T) {
 	t.Run("unsupported target version", func(t *testing.T) {
 		block, err := blocks.NewSignedBeaconBlock(util.NewBeaconBlockGloas())
 		require.NoError(t, err)
-		_, err = BlockToLightClientHeader(t.Context(), version.Gloas+1, block)
+		_, err = BlockToLightClientHeader(t.Context(), version.Heze, block)
 		require.ErrorContains(t, "unsupported attested block version", err)
 	})
 	t.Run("invalid body", func(t *testing.T) {
@@ -165,6 +165,36 @@ func TestBlockToLightClientHeader_GloasErrors(t *testing.T) {
 		_, err = BlockToLightClientHeader(t.Context(), version.Gloas, block)
 		require.ErrorContains(t, "could not make beacon block header", err)
 	})
+}
+
+func TestBlockToLightClientHeader_Eip8321(t *testing.T) {
+	p := util.NewBeaconBlockEip8321()
+	p.Block.Body.SignedExecutionPayloadBid.Message.ParentBlockHash = gloasHeaderTestRoot(42)
+	p.Block.Body.HashChainReveal[0] = 7
+	block, err := blocks.NewSignedBeaconBlock(p)
+	require.NoError(t, err)
+	header, err := BlockToLightClientHeader(t.Context(), version.Eip8321, block)
+	require.NoError(t, err)
+	bodyRoot, err := block.Block().Body().HashTreeRoot()
+	require.NoError(t, err)
+	hash, err := header.ExecutionBlockHash()
+	require.NoError(t, err)
+	require.DeepEqual(t, gloasHeaderTestRoot(42), hash[:])
+	branch, err := header.ExecutionBranchGloas()
+	require.NoError(t, err)
+	proof := make([][]byte, len(branch))
+	for i := range branch {
+		proof[i] = branch[i][:]
+	}
+	require.Equal(t, true, trie.VerifyMerkleProof(bodyRoot[:], hash[:], 2856, proof))
+	changed := util.NewBeaconBlockEip8321()
+	changed.Block.Body.SignedExecutionPayloadBid.Message.ParentBlockHash = gloasHeaderTestRoot(42)
+	changed.Block.Body.HashChainReveal[0] = 8
+	changedBlock, err := blocks.NewSignedBeaconBlock(changed)
+	require.NoError(t, err)
+	changedRoot, err := changedBlock.Block().Body().HashTreeRoot()
+	require.NoError(t, err)
+	require.Equal(t, false, trie.VerifyMerkleProof(changedRoot[:], hash[:], 2856, proof))
 }
 
 func TestMakeExecutionAndProofGloas_Errors(t *testing.T) {

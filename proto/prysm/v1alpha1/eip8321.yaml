@@ -1,0 +1,34 @@
+package: "github.com/OffchainLabs/prysm/v7/proto/prysm/v1alpha1"
+types:
+  - name: "RandaoCommitmentRegistration"
+  - name: "SignedRandaoCommitmentRegistration"
+  - name: "PendingRandaoCommitment"
+  - name: "BeaconBlockBodyEip8321"
+    progressive: {}
+    fields:
+      ProposerSlashings:     {type: "ProgressiveList"}
+      AttesterSlashings:     {type: "ProgressiveList"}
+      Attestations:          {type: "ProgressiveList"}
+      Deposits: {type: "ProgressiveList"}
+      VoluntaryExits:        {type: "ProgressiveList"}
+      BlsToExecutionChanges: {type: "ProgressiveList"}
+      PayloadAttestations:   {type: "ProgressiveList"}
+      RandaoCommitmentRegistrations: {type: "ProgressiveList"}
+  - name: "BeaconBlockEip8321"
+  - name: "BeaconStateEip8321"
+    progressive: {}
+    fields:
+      Validators:                 {type: "ProgressiveList"}
+      Balances:                   {type: "ProgressiveList"}
+      PreviousEpochParticipation: {type: "ProgressiveList"}
+      CurrentEpochParticipation:  {type: "ProgressiveList"}
+      InactivityScores:           {type: "ProgressiveList"}
+      PendingDeposits:            {type: "ProgressiveList"}
+      PendingPartialWithdrawals:  {type: "ProgressiveList"}
+      PendingConsolidations:      {type: "ProgressiveList"}
+      Builders:                   {type: "ProgressiveList"}
+      BuilderPendingWithdrawals:  {type: "ProgressiveList"}
+      PayloadExpectedWithdrawals: {type: "ProgressiveList"}
+      RandaoCommitments: {type: "ProgressiveList"}
+      PendingRandaoCommitments: {type: "ProgressiveList"}
+  - name: "SignedBeaconBlockEip8321"

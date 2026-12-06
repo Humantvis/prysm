@@ -68,6 +68,7 @@ type ReadOnlyBeaconState interface {
 	readOnlyGloasFields
 	ToContainerUnsafe() any
 	ToContainer() any
+	readOnlyEip8321Fields
 	Copy() BeaconState
 	GenesisTime() time.Time
 	GenesisValidatorsRoot() []byte
@@ -104,6 +105,7 @@ type WriteOnlyBeaconState interface {
 	WriteOnlyDeposits
 	WriteOnlyProposerLookahead
 	writeOnlyGloasFields
+	writeOnlyEip8321Fields
 	SetGenesisTime(val time.Time) error
 	SetGenesisValidatorsRoot(val []byte) error
 	SetSlot(val primitives.Slot) error

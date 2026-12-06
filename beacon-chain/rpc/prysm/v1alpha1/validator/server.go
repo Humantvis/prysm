@@ -21,6 +21,7 @@ import (
 	"github.com/OffchainLabs/prysm/v7/beacon-chain/operations/attestations"
 	"github.com/OffchainLabs/prysm/v7/beacon-chain/operations/blstoexec"
 	"github.com/OffchainLabs/prysm/v7/beacon-chain/operations/payloadattestation"
+	"github.com/OffchainLabs/prysm/v7/beacon-chain/operations/randaocommitments"
 	"github.com/OffchainLabs/prysm/v7/beacon-chain/operations/slashings"
 	"github.com/OffchainLabs/prysm/v7/beacon-chain/operations/synccommittee"
 	"github.com/OffchainLabs/prysm/v7/beacon-chain/operations/voluntaryexits"
@@ -46,6 +47,7 @@ import (
 // and committees in which particular validators need to perform their responsibilities,
 // and more.
 type Server struct {
+	ethpb.UnimplementedBeaconNodeValidatorServer
 	Ctx                              context.Context
 	PayloadIDCache                   *cache.PayloadIDCache
 	ProposerPreferencesCache         *cache.ProposerPreferencesCache
@@ -87,6 +89,7 @@ type Server struct {
 	ExecutionEngineCaller            execution.EngineCaller
 	BlockBuilder                     builder.BlockBuilder
 	BLSChangesPool                   blstoexec.PoolManager
+	RandaoCommitmentPool             randaocommitments.PoolManager
 	ClockWaiter                      startup.ClockWaiter
 	CoreService                      *core.Service
 	AttestationStateFetcher          blockchain.AttestationStateFetcher

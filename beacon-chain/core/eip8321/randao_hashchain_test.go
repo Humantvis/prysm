@@ -1,0 +1,86 @@
+package eip8321_test
+
+import (
+	"errors"
+	"testing"
+
+	"github.com/OffchainLabs/prysm/v7/beacon-chain/core/eip8321"
+	"github.com/OffchainLabs/prysm/v7/crypto/bls/common"
+)
+
+func testChain(t *testing.T) [][32]byte {
+	t.Helper()
+	chain, err := eip8321.ComputeHashChain(seed(0x11), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return chain
+}
+
+func TestVerifyHashChainReveal(t *testing.T) {
+	chain := testChain(t)
+	commitment := chain[8]
+	infinity := common.InfiniteSignature[:]
+	nonEmptyBLS := make([]byte, 96)
+	nonEmptyBLS[0] = 0xa0
+
+	tests := []struct {
+		name         string
+		reveal       [32]byte
+		randaoReveal []byte
+		commitment   [32]byte
+		wantErr      error
+	}{
+		{"hash_chain_reveal", chain[7], infinity, commitment, nil},
+		{"invalid_hash_chain_reveal_not_preimage", seed(0x99), infinity, commitment, eip8321.ErrHashChainRevealMismatch},
+		{"invalid_hash_chain_reveal_skips_a_link", chain[6], infinity, commitment, eip8321.ErrHashChainRevealMismatch},
+		{"invalid_zero_hash_chain_reveal", [32]byte{}, infinity, commitment, eip8321.ErrZeroHashChainReveal},
+		{"invalid_registered_proposer_with_nonempty_bls_reveal", chain[7], nonEmptyBLS, commitment, eip8321.ErrRandaoRevealNotInfinity},
+		{"invalid_registered_proposer_with_empty_bytes_bls_reveal", chain[7], make([]byte, 96), commitment, eip8321.ErrRandaoRevealNotInfinity},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := eip8321.VerifyHashChainReveal(tt.reveal, tt.randaoReveal, tt.commitment)
+			if !errors.Is(err, tt.wantErr) {
+				t.Fatalf("got %v, want %v", err, tt.wantErr)
+			}
+		})
+	}
+}
+
+func TestVerifyHashChainReveal_ConsumesOneLinkPerBlock(t *testing.T) {
+	chain := testChain(t)
+	infinity := common.InfiniteSignature[:]
+	commitment := chain[8]
+	for i := 7; i >= 1; i-- {
+		if err := eip8321.VerifyHashChainReveal(chain[i], infinity, commitment); err != nil {
+			t.Fatalf("reveal of link %d: %v", i, err)
+		}
+		if err := eip8321.VerifyHashChainReveal(chain[i], infinity, chain[i]); !errors.Is(err, eip8321.ErrHashChainRevealMismatch) {
+			t.Fatalf("replay of link %d: got %v", i, err)
+		}
+		commitment = chain[i]
+	}
+}
+
+func TestVerifyNoHashChainReveal(t *testing.T) {
+	if err := eip8321.VerifyNoHashChainReveal([32]byte{}); err != nil {
+		t.Fatalf("empty reveal must pass, got %v", err)
+	}
+	if err := eip8321.VerifyNoHashChainReveal(seed(0x01)); !errors.Is(err, eip8321.ErrUnexpectedHashChainReveal) {
+		t.Fatalf("got %v", err)
+	}
+}
+
+func TestHashChainRandaoMix_KnownAnswer(t *testing.T) {
+	mix := make([]byte, 32)
+	for i := range mix {
+		mix[i] = 0xaa
+	}
+	c1 := mustHex32(t, "8b6befd1e7f81a1acc0c469e287d3ffa0dafb683685fbbd481a6d10e1d564aa5")
+	got := eip8321.HashChainRandaoMix(mix, c1)
+	want := mustHex32(t, "f7ad2cd42486705e082a00fc71eb21bf3845ddd533d1fea579de79148214132d")
+	if got != want {
+		t.Fatalf("mix = %x, want %x", got, want)
+	}
+}

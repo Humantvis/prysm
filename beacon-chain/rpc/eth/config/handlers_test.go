@@ -49,6 +49,11 @@ func TestGetSpec(t *testing.T) {
 
 	config.ConfigName = "ConfigName"
 	config.PresetBase = "PresetBase"
+	config.Eip8321ForkVersion = []byte{0xe8, 0x32, 0x20, 1}
+	config.Eip8321ForkEpoch = 4
+	config.DomainRandaoCommitmentRegistration = [4]byte{0x11, 0, 0, 0}
+	config.CommitmentRegistrationDelay = 3
+	config.MaxRandaoCommitmentRegistrations = 128
 	config.MaxCommitteesPerSlot = 1
 	config.TargetCommitteeSize = 2
 	config.MaxValidatorsPerCommittee = 3
@@ -247,10 +252,20 @@ func TestGetSpec(t *testing.T) {
 	require.NoError(t, json.Unmarshal(writer.Body.Bytes(), &resp))
 	data, ok := resp.Data.(map[string]any)
 	require.Equal(t, true, ok)
-	assert.Equal(t, 219, len(data))
+	assert.Equal(t, 224, len(data))
 	for k, v := range data {
 		t.Run(k, func(t *testing.T) {
 			switch k {
+			case "EIP8321_FORK_VERSION":
+				assert.Equal(t, "0xe8322001", v)
+			case "EIP8321_FORK_EPOCH":
+				assert.Equal(t, "4", v)
+			case "DOMAIN_RANDAO_COMMITMENT_REGISTRATION":
+				assert.Equal(t, "0x11000000", v)
+			case "COMMITMENT_REGISTRATION_DELAY":
+				assert.Equal(t, "3", v)
+			case "MAX_RANDAO_COMMITMENT_REGISTRATIONS":
+				assert.Equal(t, "128", v)
 			case "CONFIG_NAME":
 				assert.Equal(t, "ConfigName", v)
 			case "PRESET_BASE":
