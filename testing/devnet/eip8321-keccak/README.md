@@ -53,7 +53,7 @@ Passing local tests or running two Prysm nodes does not establish interoperabili
 
 ## Two-node local smoke test
 
-The included profile has two Prysm beacon/validator pairs, 64 validators each, and Geth execution clients. Genesis starts in Gloas, EIP-8321 activates at epoch 4, and Heze stays disabled. The Geth image supports the required development Engine API; its image tag does not select the active consensus fork.
+The included profile has two Prysm beacon/validator pairs, 64 validators each, and Geth execution clients. Genesis starts in Gloas, EIP-8321 activates at epoch 4 with network version `0xe8322101`, and Heze stays disabled. The network version is distinct from the built-in preset versions. The Geth image supports the required development Engine API; its image tag does not select the active consensus fork.
 
 Requirements: Docker Desktop with Linux containers, Git and Kurtosis. The PowerShell scripts accept `-KurtosisPath` for an installed CLI; the local workspace fallback is `.tools/kurtosis-1.23/kurtosis.exe`. Package preparation uses a separate `ethereum-package-task3` checkout at `5795b77e65235ad223d4d3b413b2739190bf60cc`, patched with this folder's `ethereum-package.patch`.
 

@@ -1,5 +1,5 @@
 diff --git a/src/package_io/input_parser.star b/src/package_io/input_parser.star
-index 67607cd..af1e4b0 100644
+index 67607cd..ea8fc83 100644
 --- a/src/package_io/input_parser.star
 +++ b/src/package_io/input_parser.star
 @@ -99,6 +99,23 @@ ATTR_TO_BE_SKIPPED_AT_ROOT = (
@@ -48,7 +48,7 @@ index 67607cd..af1e4b0 100644
          "gloas_fork_epoch": constants.FAR_FUTURE_EPOCH,
          "heze_fork_epoch": constants.FAR_FUTURE_EPOCH,
 +        "eip8321_fork_epoch": constants.FAR_FUTURE_EPOCH,
-+        "eip8321_fork_version": "0xe8322000",
++        "eip8321_fork_version": "0xe8322100",
          "frames_enabled": False,
          "network_sync_base_url": "https://snapshots.ethpandaops.io/",
          "force_snapshot_sync": False,
@@ -57,7 +57,7 @@ index 67607cd..af1e4b0 100644
          "gloas_fork_epoch": constants.FAR_FUTURE_EPOCH,
          "heze_fork_epoch": constants.FAR_FUTURE_EPOCH,
 +        "eip8321_fork_epoch": constants.FAR_FUTURE_EPOCH,
-+        "eip8321_fork_version": "0xe8322001",
++        "eip8321_fork_version": "0xe8322101",
          "frames_enabled": False,
          "network_sync_base_url": "https://snapshots.ethpandaops.io/",
          "force_snapshot_sync": False,
@@ -75,10 +75,10 @@ index a802b9e..f31fae4 100644
          "network_sync_base_url",
          "force_snapshot_sync",
 diff --git a/src/prelaunch_data_generator/el_cl_genesis/el_cl_genesis_generator.star b/src/prelaunch_data_generator/el_cl_genesis/el_cl_genesis_generator.star
-index e52132a..46bd599 100644
+index e52132a..ebfbe67 100644
 --- a/src/prelaunch_data_generator/el_cl_genesis/el_cl_genesis_generator.star
 +++ b/src/prelaunch_data_generator/el_cl_genesis/el_cl_genesis_generator.star
-@@ -69,10 +69,17 @@ def generate_el_cl_genesis_data(
+@@ -69,10 +69,18 @@ def generate_el_cl_genesis_data(
  
      files[GENESIS_VALUES_PATH] = genesis_generation_config_artifact_name
  
@@ -88,6 +88,7 @@ index e52132a..46bd599 100644
 +            network_params.eip8321_fork_epoch,
 +            network_params.eip8321_fork_version,
 +        )
++        feature_config += "sed -i -E '/^(SLOT_DURATION_MS_HEZE|INCLUSION_LIST_DUE_BPS|MAX_REQUEST_INCLUSION_LIST|MIN_SLOTS_FOR_INCLUSION_LISTS_REQUESTS|MAX_TRANSACTIONS_BYTES_PER_INCLUSION_LIST|MIN_BLOB_DATA_RETENTION_MS):/d' /data/metadata/config.yaml && "
 +
      genesis = plan.run_sh(
          name="run-generate-genesis",

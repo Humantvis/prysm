@@ -15,6 +15,8 @@ $heads = foreach ($url in $urls) { Invoke-RestMethod "$url/eth/v1/beacon/headers
 $slot = [math]::Min([long]$heads[0].data.header.message.slot, [long]$heads[1].data.header.message.slot)
 $canonical = foreach ($url in $urls) { Invoke-RestMethod "$url/eth/v1/beacon/headers/$slot" }
 if ($canonical[0].data.root -ne $canonical[1].data.root) { throw 'Nodes disagree on the comparison block' }
+$canonical | ConvertTo-Json -Depth 30 | Set-Content (Join-Path $OutputPath 'node-headers.json')
+Invoke-RestMethod "$($urls[0])/eth/v1/beacon/genesis" | ConvertTo-Json -Depth 20 | Set-Content (Join-Path $OutputPath 'genesis.json')
 $finality = Invoke-RestMethod "$($urls[0])/eth/v1/beacon/states/head/finality_checkpoints"
 $fork = Invoke-RestMethod "$($urls[0])/eth/v1/beacon/states/head/fork"
 $finality | ConvertTo-Json -Depth 20 | Set-Content (Join-Path $OutputPath 'finality.json')
@@ -42,7 +44,7 @@ $summary = [ordered]@{
     checked_at = (Get-Date).ToString('o'); enclave = $Enclave; compared_slot = $slot
     common_root = $canonical[0].data.root; fork_version = $fork.data.current_version
     fork_epoch = $fork.data.epoch; finalized_epoch = $finality.data.finalized.epoch
-    execution_optimistic = $canonical[0].execution_optimistic
+    execution_optimistic = @($canonical | Where-Object execution_optimistic).Count -gt 0
     registration_count = ($rows | Measure-Object registrations -Sum).Sum
     hash_reveal_block_count = @($rows | Where-Object nonzero_reveal).Count
     missed_slots = $missing; blocks = $rows
