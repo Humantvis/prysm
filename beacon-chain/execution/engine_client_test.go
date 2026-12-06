@@ -50,6 +50,35 @@ var (
 	_ = EngineCaller(&mocks.EngineClient{})
 )
 
+func TestForkchoiceUpdatedEip8321EmptyAttributes(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		defer func() { assert.NoError(t, r.Body.Close()) }()
+		var request struct {
+			ID     json.RawMessage   `json:"id"`
+			Method string            `json:"method"`
+			Params []json.RawMessage `json:"params"`
+		}
+		require.NoError(t, json.NewDecoder(r.Body).Decode(&request))
+		assert.Equal(t, ForkchoiceUpdatedMethodV4, request.Method)
+		require.Equal(t, 2, len(request.Params))
+		assert.Equal(t, "null", string(request.Params[1]))
+		require.NoError(t, json.NewEncoder(w).Encode(map[string]any{
+			"jsonrpc": "2.0", "id": request.ID,
+			"result": map[string]any{
+				"payloadStatus": map[string]any{"status": "VALID", "latestValidHash": hexutil.Encode(make([]byte, 32))},
+			},
+		}))
+	}))
+	defer server.Close()
+	client, err := rpc.DialHTTP(server.URL)
+	require.NoError(t, err)
+	defer client.Close()
+	service := &Service{rpcClient: client}
+	_, latest, err := service.ForkchoiceUpdated(t.Context(), &pb.ForkchoiceState{}, payloadattribute.EmptyWithVersion(version.Eip8321))
+	require.NoError(t, err)
+	require.DeepEqual(t, make([]byte, 32), latest)
+}
+
 func TestGetPayloadTimeout(t *testing.T) {
 	params.SetupTestConfigCleanup(t)
 	cfg := params.BeaconConfig().Copy()
