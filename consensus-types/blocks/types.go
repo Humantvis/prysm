@@ -60,9 +60,10 @@ type BeaconBlockBody struct {
 	blobKzgCommitments            [][]byte
 	executionRequests             *enginev1.ExecutionRequests
 	signedExecutionPayloadBid     *eth.SignedExecutionPayloadBid
-	signedExecutionPayloadBidHeze *eth.SignedExecutionPayloadBidHeze
 	payloadAttestations           []*eth.PayloadAttestation
 	parentExecutionRequests       *enginev1.ExecutionRequestsGloas
+	hashChainReveal               [32]byte
+	randaoCommitmentRegistrations []*eth.SignedRandaoCommitmentRegistration
 }
 
 var _ interfaces.ReadOnlyBeaconBlockBody = &BeaconBlockBody{}

@@ -31,6 +31,7 @@ var gossipTopicMappings = map[string]func() proto.Message{
 	ExecutionPayloadEnvelopeTopicFormat:       func() proto.Message { return &ethpb.SignedExecutionPayloadEnvelope{} },
 	ExecutionPayloadBidTopicFormat:            func() proto.Message { return &ethpb.SignedExecutionPayloadBid{} },
 	SignedProposerPreferencesTopicFormat:      func() proto.Message { return &ethpb.SignedProposerPreferences{} },
+	RandaoCommitmentRegistrationTopicFormat:   func() proto.Message { return &ethpb.SignedRandaoCommitmentRegistration{} },
 }
 
 // GossipTopicMappings is a function to return the assigned data type
@@ -38,6 +39,9 @@ var gossipTopicMappings = map[string]func() proto.Message{
 func GossipTopicMappings(topic string, epoch primitives.Epoch) proto.Message {
 	switch topic {
 	case BlockSubnetTopicFormat:
+		if epoch >= params.BeaconConfig().Eip8321ForkEpoch {
+			return &ethpb.SignedBeaconBlockEip8321{}
+		}
 		if epoch >= params.BeaconConfig().HezeForkEpoch {
 			return &ethpb.SignedBeaconBlockHeze{}
 		}
@@ -175,6 +179,7 @@ func init() {
 
 	// Specially handle Heze objects.
 	GossipTypeMapping[reflect.TypeFor[*ethpb.SignedBeaconBlockHeze]()] = BlockSubnetTopicFormat
+	GossipTypeMapping[reflect.TypeFor[*ethpb.SignedBeaconBlockEip8321]()] = BlockSubnetTopicFormat
 
 	// Payload attestation messages.
 	GossipTypeMapping[reflect.TypeFor[*ethpb.PayloadAttestationMessage]()] = PayloadAttestationMessageTopicFormat

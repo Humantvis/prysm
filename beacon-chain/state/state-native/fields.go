@@ -118,8 +118,10 @@ var (
 	gloasProgressiveSchema *ProgressiveStateSchema
 	gloasFields            []types.FieldIndex
 
-	hezeProgressiveSchema *ProgressiveStateSchema
-	hezeFields            []types.FieldIndex
+	hezeProgressiveSchema    *ProgressiveStateSchema
+	hezeFields               []types.FieldIndex
+	eip8321ProgressiveSchema *ProgressiveStateSchema
+	eip8321Fields            []types.FieldIndex
 )
 
 func init() {
@@ -141,11 +143,15 @@ func init() {
 	}
 	gloasFields = gloasProgressiveSchema.fields
 
-	// Replace the LatestExecutionPayloadBid field with LatestExecutionPayloadBidHeze for Heze.
-	hezeAllFields := slices.Clone(gloasFields)
-	hezeAllFields[slices.Index(hezeAllFields, types.LatestExecutionPayloadBid)] = types.LatestExecutionPayloadBidHeze
 	hezeProgressiveSchema, err = newProgressiveStateFieldsSchema(
-		hezeAllFields,
+		slices.Concat(
+			altairFields,
+			[]types.FieldIndex{types.LatestBlockHash},
+			withdrawalAndHistoricalSummaryFields,
+			electraAdditionalFields,
+			[]types.FieldIndex{types.ProposerLookahead},
+			gloasAdditionalFields,
+		),
 		nil,
 		params.BeaconConfig().BeaconStateHezeFieldCount,
 	)
@@ -153,6 +159,11 @@ func init() {
 		panic(err)
 	}
 	hezeFields = hezeProgressiveSchema.fields
+	eip8321ProgressiveSchema, err = newProgressiveStateFieldsSchema(slices.Concat(altairFields, []types.FieldIndex{types.LatestBlockHash}, withdrawalAndHistoricalSummaryFields, electraAdditionalFields, []types.FieldIndex{types.ProposerLookahead}, gloasAdditionalFields, []types.FieldIndex{types.RandaoCommitments, types.PendingRandaoCommitments}), nil, params.BeaconConfig().BeaconStateEip8321FieldCount)
+	if err != nil {
+		panic(err)
+	}
+	eip8321Fields = eip8321ProgressiveSchema.fields
 }
 
 func ProgressiveStateSchemaForVersion(v int) (*ProgressiveStateSchema, bool) {
@@ -161,6 +172,8 @@ func ProgressiveStateSchemaForVersion(v int) (*ProgressiveStateSchema, bool) {
 		return gloasProgressiveSchema, true
 	case version.Heze:
 		return hezeProgressiveSchema, true
+	case version.Eip8321:
+		return eip8321ProgressiveSchema, true
 	default:
 		return nil, false
 	}

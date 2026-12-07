@@ -386,6 +386,21 @@ func (mr *MockValidatorClientMockRecorder) PublishExecutionPayloadEnvelope(ctx, 
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PublishExecutionPayloadEnvelope", reflect.TypeOf((*MockValidatorClient)(nil).PublishExecutionPayloadEnvelope), ctx, in)
 }
 
+// RandaoCommitment mocks base method.
+func (m *MockValidatorClient) RandaoCommitment(ctx context.Context, in *eth.ValidatorIndexRequest) (*eth.RandaoCommitmentResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "RandaoCommitment", ctx, in)
+	ret0, _ := ret[0].(*eth.RandaoCommitmentResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// RandaoCommitment indicates an expected call of RandaoCommitment.
+func (mr *MockValidatorClientMockRecorder) RandaoCommitment(ctx, in any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RandaoCommitment", reflect.TypeOf((*MockValidatorClient)(nil).RandaoCommitment), ctx, in)
+}
+
 // StartEventStream mocks base method.
 func (m *MockValidatorClient) StartEventStream(ctx context.Context, topics []string, eventsChannel chan<- *event.Event) {
 	m.ctrl.T.Helper()
@@ -456,6 +471,21 @@ func (m *MockValidatorClient) SubmitPayloadAttestation(ctx context.Context, in *
 func (mr *MockValidatorClientMockRecorder) SubmitPayloadAttestation(ctx, in any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SubmitPayloadAttestation", reflect.TypeOf((*MockValidatorClient)(nil).SubmitPayloadAttestation), ctx, in)
+}
+
+// SubmitRandaoCommitmentRegistration mocks base method.
+func (m *MockValidatorClient) SubmitRandaoCommitmentRegistration(ctx context.Context, in *eth.SignedRandaoCommitmentRegistration) (*empty.Empty, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SubmitRandaoCommitmentRegistration", ctx, in)
+	ret0, _ := ret[0].(*empty.Empty)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// SubmitRandaoCommitmentRegistration indicates an expected call of SubmitRandaoCommitmentRegistration.
+func (mr *MockValidatorClientMockRecorder) SubmitRandaoCommitmentRegistration(ctx, in any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SubmitRandaoCommitmentRegistration", reflect.TypeOf((*MockValidatorClient)(nil).SubmitRandaoCommitmentRegistration), ctx, in)
 }
 
 // SubmitSignedAggregateSelectionProof mocks base method.

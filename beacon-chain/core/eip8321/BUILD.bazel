@@ -1,0 +1,58 @@
+load("@prysm//tools/go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "go_default_library",
+    srcs = [
+        "epoch.go",
+        "gossip.go",
+        "hashchain.go",
+        "pending_commitments.go",
+        "randao_commitment.go",
+        "randao_hashchain.go",
+        "registration.go",
+        "registration_signature.go",
+        "upgrade.go",
+    ],
+    importpath = "github.com/OffchainLabs/prysm/v7/beacon-chain/core/eip8321",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//beacon-chain/core/signing:go_default_library",
+        "//beacon-chain/core/time:go_default_library",
+        "//beacon-chain/state:go_default_library",
+        "//beacon-chain/state/state-native:go_default_library",
+        "//config/params:go_default_library",
+        "//consensus-types/primitives:go_default_library",
+        "//crypto/bls:go_default_library",
+        "//crypto/bls/common:go_default_library",
+        "//crypto/hash:go_default_library",
+        "//proto/prysm/v1alpha1:go_default_library",
+        "//runtime/version:go_default_library",
+        "@com_github_pkg_errors//:go_default_library",
+    ],
+)
+
+go_test(
+    name = "go_default_test",
+    srcs = [
+        "deposits_test.go",
+        "hashchain_test.go",
+        "pending_commitments_test.go",
+        "randao_commitment_test.go",
+        "randao_hashchain_test.go",
+        "reference_test.go",
+        "upgrade_test.go",
+    ],
+    deps = [
+        ":go_default_library",
+        "//beacon-chain/core/electra:go_default_library",
+        "//beacon-chain/state/state-native:go_default_library",
+        "//config/fieldparams:go_default_library",
+        "//config/params:go_default_library",
+        "//crypto/bls/common:go_default_library",
+        "//proto/prysm/v1alpha1:go_default_library",
+        "//runtime/version:go_default_library",
+        "//testing/require:go_default_library",
+        "//testing/util:go_default_library",
+        "@com_github_golang_snappy//:go_default_library",
+    ],
+)

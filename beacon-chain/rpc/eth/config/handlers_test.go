@@ -49,6 +49,11 @@ func TestGetSpec(t *testing.T) {
 
 	config.ConfigName = "ConfigName"
 	config.PresetBase = "PresetBase"
+	config.Eip8321ForkVersion = []byte{0xe8, 0x32, 0x20, 1}
+	config.Eip8321ForkEpoch = 4
+	config.DomainRandaoCommitmentRegistration = [4]byte{0x11, 0, 0, 0}
+	config.CommitmentRegistrationDelay = 3
+	config.MaxRandaoCommitmentRegistrations = 128
 	config.MaxCommitteesPerSlot = 1
 	config.TargetCommitteeSize = 2
 	config.MaxValidatorsPerCommittee = 3
@@ -195,7 +200,6 @@ func TestGetSpec(t *testing.T) {
 	config.ChurnLimitQuotientGloas = 107
 	config.ConsolidationChurnLimitQuotient = 108
 	config.MaxPerEpochActivationChurnLimitGloas = 109
-	config.InclusionListDueBPS = primitives.BP(110)
 
 	var dbp [4]byte
 	copy(dbp[:], []byte{'0', '0', '0', '1'})
@@ -248,10 +252,20 @@ func TestGetSpec(t *testing.T) {
 	require.NoError(t, json.Unmarshal(writer.Body.Bytes(), &resp))
 	data, ok := resp.Data.(map[string]any)
 	require.Equal(t, true, ok)
-	assert.Equal(t, 226, len(data))
+	assert.Equal(t, 224, len(data))
 	for k, v := range data {
 		t.Run(k, func(t *testing.T) {
 			switch k {
+			case "EIP8321_FORK_VERSION":
+				assert.Equal(t, "0xe8322001", v)
+			case "EIP8321_FORK_EPOCH":
+				assert.Equal(t, "4", v)
+			case "DOMAIN_RANDAO_COMMITMENT_REGISTRATION":
+				assert.Equal(t, "0x11000000", v)
+			case "COMMITMENT_REGISTRATION_DELAY":
+				assert.Equal(t, "3", v)
+			case "MAX_RANDAO_COMMITMENT_REGISTRATIONS":
+				assert.Equal(t, "128", v)
 			case "CONFIG_NAME":
 				assert.Equal(t, "ConfigName", v)
 			case "PRESET_BASE":
@@ -336,14 +350,6 @@ func TestGetSpec(t *testing.T) {
 				assert.Equal(t, "0x"+hex.EncodeToString([]byte("HezeForkVersion")), v)
 			case "HEZE_FORK_EPOCH":
 				assert.Equal(t, "133", v)
-			case "INCLUSION_LIST_DUE_BPS":
-				assert.Equal(t, "110", v)
-			case "MAX_REQUEST_INCLUSION_LIST":
-				assert.Equal(t, "16", v)
-			case "MIN_SLOTS_FOR_INCLUSION_LISTS_REQUESTS":
-				assert.Equal(t, "1", v)
-			case "MAX_TRANSACTIONS_BYTES_PER_INCLUSION_LIST":
-				assert.Equal(t, "8192", v)
 			case "MIN_BUILDER_WITHDRAWABILITY_DELAY":
 				assert.Equal(t, "111", v)
 			case "MAX_BUILDERS_PER_WITHDRAWALS_SWEEP":
@@ -484,8 +490,6 @@ func TestGetSpec(t *testing.T) {
 				assert.Equal(t, "0x31303031", v)
 			case "DOMAIN_BUILDER_DEPOSIT":
 				assert.Equal(t, "0x31303032", v)
-			case "DOMAIN_INCLUSION_LIST_COMMITTEE":
-				assert.Equal(t, "0x10000000", v)
 			case "DOMAIN_SYNC_COMMITTEE":
 				assert.Equal(t, "0x07000000", v)
 			case "DOMAIN_SYNC_COMMITTEE_SELECTION_PROOF":
@@ -660,6 +664,8 @@ func TestGetSpec(t *testing.T) {
 				assert.Equal(t, "94", v)
 			case "MAX_REQUEST_PAYLOADS":
 				assert.Equal(t, fmt.Sprintf("%d", config.MaxRequestPayloads), v)
+			case "MIN_TRANSACTION_GAS":
+				assert.Equal(t, fmt.Sprintf("%d", config.MinTransactionGas), v)
 			case "MAX_BYTES_PER_TRANSACTION":
 				assert.Equal(t, "95", v)
 			case "MAX_EXTRA_DATA_BYTES":
@@ -722,12 +728,6 @@ func TestGetSpec(t *testing.T) {
 				assert.Equal(t, strconv.FormatUint(uint64(fieldparams.MaxAttesterSlashingSize), 10), v)
 			case "MAX_SIGNED_EXECUTION_PAYLOAD_BID_SIZE":
 				assert.Equal(t, strconv.FormatUint(uint64(fieldparams.MaxSignedExecutionPayloadBidSize), 10), v)
-			case "INCLUSION_LIST_COMMITTEE_SIZE":
-				assert.Equal(t, "16", v)
-			case "MAX_SIGNED_EXECUTION_PAYLOAD_BID_SIZE_HEZE":
-				assert.Equal(t, "196934", v)
-			case "MAX_SIGNED_INCLUSION_LIST_SIZE":
-				assert.Equal(t, "41112", v)
 			default:
 				t.Errorf("Incorrect key: %s", k)
 			}

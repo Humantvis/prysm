@@ -360,14 +360,25 @@ func TestGetBaseAndDiffChain_Errors(t *testing.T) {
 
 func TestGetBaseAndDiffChain_ForkTransitions(t *testing.T) {
 	forks := version.AllIncludingUnreleased()
+	type transition struct{ from, to int }
+	transitions := make([]transition, 0, len(forks)+1)
 	for i, fork := range forks {
-		t.Run(version.String(fork), func(t *testing.T) {
+		next := forks[min(i+1, len(forks)-1)]
+		if fork == version.Eip8321 {
+			// EIP-8321 and Heze are separate successors of Gloas.
+			next = fork
+		}
+		transitions = append(transitions, transition{fork, next})
+	}
+	transitions = append(transitions, transition{version.Gloas, version.Heze})
+	for _, tr := range transitions {
+		fork, nextFork := tr.from, tr.to
+		t.Run(version.String(fork)+"_to_"+version.String(nextFork), func(t *testing.T) {
 			original := flags.Get()
 			setStateDiffExponents([]int{8, 7, 6, 5})
 			t.Cleanup(func() { flags.Init(original) })
 			db := setupDB(t)
 			require.NoError(t, setOffsetInDB(db, 32))
-			nextFork := forks[min(i+1, len(forks)-1)]
 			base, _ := createState(t, 32, fork)
 			first, _ := createState(t, 32+128, fork)
 			middle, _ := createState(t, 32+192, nextFork)

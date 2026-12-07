@@ -3,7 +3,6 @@ package blocks
 import (
 	"testing"
 
-	bitfield "github.com/OffchainLabs/go-bitfield"
 	consensus_types "github.com/OffchainLabs/prysm/v7/consensus-types"
 	"github.com/OffchainLabs/prysm/v7/consensus-types/interfaces"
 	enginev1 "github.com/OffchainLabs/prysm/v7/proto/engine/v1"
@@ -27,7 +26,7 @@ func TestSignedBeaconBlock_SetPayloadAttestations(t *testing.T) {
 		sb := newTestSignedBeaconBlock(version.Gloas)
 		payload := []*eth.PayloadAttestation{
 			{
-				AggregationBits: bitfield.NewBitvector512(),
+				AggregationBits: eth.NewPayloadAttestationAggregationBits(),
 				Data: &eth.PayloadAttestationData{
 					BeaconBlockRoot:   []byte{0x01, 0x02},
 					PayloadPresent:    true,
@@ -54,17 +53,14 @@ func (stubSignedBid) HashTreeRoot() ([32]byte, error)       { return [32]byte{},
 func (stubSignedBid) IsNil() bool                           { return false }
 
 func TestSignedBeaconBlock_SetSignedExecutionPayloadBid(t *testing.T) {
-	gloasPb := hydrateBeaconBlockBodyGloas().SignedExecutionPayloadBid
-	gloasBid, err := WrappedROSignedExecutionPayloadBid(gloasPb)
-	require.NoError(t, err)
-	hezePb := hydrateBeaconBlockBodyHeze().SignedExecutionPayloadBid
-	hezeBid, err := WrappedROSignedExecutionPayloadBidHeze(hezePb)
+	pb := hydrateBeaconBlockBodyGloas().SignedExecutionPayloadBid
+	bid, err := WrappedROSignedExecutionPayloadBid(pb)
 	require.NoError(t, err)
 
 	t.Run("rejects pre-Gloas versions", func(t *testing.T) {
 		sb := newTestSignedBeaconBlock(version.Fulu)
 
-		err := sb.SetSignedExecutionPayloadBid(gloasBid)
+		err := sb.SetSignedExecutionPayloadBid(bid)
 
 		require.ErrorIs(t, err, consensus_types.ErrUnsupportedField)
 		require.IsNil(t, sb.block.body.signedExecutionPayloadBid)
@@ -85,18 +81,8 @@ func TestSignedBeaconBlock_SetSignedExecutionPayloadBid(t *testing.T) {
 	t.Run("sets signed execution payload bid for Gloas", func(t *testing.T) {
 		sb := newTestSignedBeaconBlock(version.Gloas)
 
-		require.NoError(t, sb.SetSignedExecutionPayloadBid(gloasBid))
-		require.Equal(t, gloasPb, sb.block.body.signedExecutionPayloadBid)
-		require.ErrorIs(t, sb.SetSignedExecutionPayloadBid(hezeBid), errIncorrectBlockVersion)
-	})
-
-	t.Run("sets signed execution payload bid for Heze", func(t *testing.T) {
-		sb := newTestSignedBeaconBlock(version.Heze)
-
-		require.NoError(t, sb.SetSignedExecutionPayloadBid(hezeBid))
-		require.Equal(t, hezePb, sb.block.body.signedExecutionPayloadBidHeze)
-		require.IsNil(t, sb.block.body.signedExecutionPayloadBid)
-		require.ErrorIs(t, sb.SetSignedExecutionPayloadBid(gloasBid), errIncorrectBlockVersion)
+		require.NoError(t, sb.SetSignedExecutionPayloadBid(bid))
+		require.Equal(t, pb, sb.block.body.signedExecutionPayloadBid)
 	})
 }
 

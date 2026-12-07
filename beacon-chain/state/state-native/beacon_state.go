@@ -72,17 +72,19 @@ type BeaconState struct {
 	proposerLookahead             []primitives.ValidatorIndex       // proposer_look_ahead: List[uint64, (MIN_LOOKAHEAD + 1)*SLOTS_PER_EPOCH]
 
 	// Gloas fields
-	latestExecutionPayloadBid     *ethpb.ExecutionPayloadBid
-	latestExecutionPayloadBidHeze *ethpb.ExecutionPayloadBidHeze
-	builders                      []*ethpb.Builder
-	builderIdxMap                 map[[fieldparams.BLSPubkeyLength]byte]primitives.BuilderIndex
-	nextWithdrawalBuilderIndex    primitives.BuilderIndex
-	executionPayloadAvailability  []byte
-	builderPendingPayments        []*ethpb.BuilderPendingPayment
-	builderPendingWithdrawals     []*ethpb.BuilderPendingWithdrawal
-	latestBlockHash               []byte
-	payloadExpectedWithdrawals    []*enginev1.Withdrawal
-	ptcWindow                     []*ethpb.PTCs
+	latestExecutionPayloadBid    *ethpb.ExecutionPayloadBid
+	builders                     []*ethpb.Builder
+	builderIdxMap                map[[fieldparams.BLSPubkeyLength]byte]primitives.BuilderIndex
+	nextWithdrawalBuilderIndex   primitives.BuilderIndex
+	executionPayloadAvailability []byte
+	builderPendingPayments       []*ethpb.BuilderPendingPayment
+	builderPendingWithdrawals    []*ethpb.BuilderPendingWithdrawal
+	latestBlockHash              []byte
+	payloadExpectedWithdrawals   []*enginev1.Withdrawal
+	ptcWindow                    []*ethpb.PTCs
+
+	randaoCommitments        [][]byte
+	pendingRandaoCommitments []*ethpb.PendingRandaoCommitment
 
 	id                    uint64
 	lock                  sync.RWMutex
@@ -141,7 +143,6 @@ type beaconStateMarshalable struct {
 	PendingConsolidations               []*ethpb.PendingConsolidation           `json:"pending_consolidations" yaml:"pending_consolidations"`
 	ProposerLookahead                   []primitives.ValidatorIndex             `json:"proposer_look_ahead" yaml:"proposer_look_ahead"`
 	LatestExecutionPayloadBid           *ethpb.ExecutionPayloadBid              `json:"latest_execution_payload_bid" yaml:"latest_execution_payload_bid"`
-	LatestExecutionPayloadBidHeze       *ethpb.ExecutionPayloadBidHeze          `json:"latest_execution_payload_bid_heze" yaml:"latest_execution_payload_bid_heze"`
 	Builders                            []*ethpb.Builder                        `json:"builders" yaml:"builders"`
 	NextWithdrawalBuilderIndex          primitives.BuilderIndex                 `json:"next_withdrawal_builder_index" yaml:"next_withdrawal_builder_index"`
 	ExecutionPayloadAvailability        []byte                                  `json:"execution_payload_availability" yaml:"execution_payload_availability"`
@@ -150,6 +151,8 @@ type beaconStateMarshalable struct {
 	LatestBlockHash                     []byte                                  `json:"latest_block_hash" yaml:"latest_block_hash"`
 	PayloadExpectedWithdrawals          []*enginev1.Withdrawal                  `json:"payload_expected_withdrawals" yaml:"payload_expected_withdrawals"`
 	PtcWindow                           []*ethpb.PTCs                           `json:"ptc_window" yaml:"ptc_window"`
+	RandaoCommitments                   [][]byte                                `json:"randao_commitments"`
+	PendingRandaoCommitments            []*ethpb.PendingRandaoCommitment        `json:"pending_randao_commitments"`
 }
 
 func (b *BeaconState) MarshalJSON() ([]byte, error) {
@@ -205,7 +208,6 @@ func (b *BeaconState) MarshalJSON() ([]byte, error) {
 		PendingConsolidations:               b.pendingConsolidations,
 		ProposerLookahead:                   b.proposerLookahead,
 		LatestExecutionPayloadBid:           b.latestExecutionPayloadBid,
-		LatestExecutionPayloadBidHeze:       b.latestExecutionPayloadBidHeze,
 		Builders:                            b.builders,
 		NextWithdrawalBuilderIndex:          b.nextWithdrawalBuilderIndex,
 		ExecutionPayloadAvailability:        b.executionPayloadAvailability,
@@ -214,6 +216,8 @@ func (b *BeaconState) MarshalJSON() ([]byte, error) {
 		LatestBlockHash:                     b.latestBlockHash,
 		PayloadExpectedWithdrawals:          b.payloadExpectedWithdrawals,
 		PtcWindow:                           b.ptcWindow,
+		RandaoCommitments:                   b.randaoCommitments,
+		PendingRandaoCommitments:            b.pendingRandaoCommitments,
 	}
 	return json.Marshal(marshalable)
 }

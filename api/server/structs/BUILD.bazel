@@ -14,6 +14,7 @@ go_library(
         "conversions_gloas.go",
         "conversions_lightclient.go",
         "conversions_state.go",
+        "eip8321.go",
         "endpoints_beacon.go",
         "endpoints_blob.go",
         "endpoints_config.go",
@@ -63,6 +64,7 @@ go_test(
         "conversions_gloas_test.go",
         "conversions_lightclient_test.go",
         "conversions_test.go",
+        "eip8321_test.go",
     ],
     embed = [":go_default_library"],
     deps = [

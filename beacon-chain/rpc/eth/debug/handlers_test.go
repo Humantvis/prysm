@@ -33,6 +33,33 @@ import (
 	"github.com/ethereum/go-ethereum/common/hexutil"
 )
 
+func TestGetBeaconStateV2Eip8321(t *testing.T) {
+	st, err := util.NewBeaconStateEip8321()
+	require.NoError(t, err)
+	require.NoError(t, st.SetSlot(123))
+	chain := &blockchainmock.ChainService{}
+	s := &Server{
+		Stater:      &testutil.MockStater{BeaconState: st},
+		HeadFetcher: chain, OptimisticModeFetcher: chain, FinalizationFetcher: chain,
+	}
+	request := httptest.NewRequest(http.MethodGet, "/eth/v2/debug/beacon/states/head", nil)
+	request.SetPathValue("state_id", "head")
+	writer := httptest.NewRecorder()
+	s.GetBeaconStateV2(writer, request)
+	require.Equal(t, http.StatusOK, writer.Code)
+	response := &structs.GetBeaconStateV2Response{}
+	require.NoError(t, json.Unmarshal(writer.Body.Bytes(), response))
+	require.Equal(t, "eip8321", response.Version)
+	var data map[string]json.RawMessage
+	require.NoError(t, json.Unmarshal(response.Data, &data))
+	require.Equal(t, "[]", string(data["randao_commitments"]))
+	require.Equal(t, "[]", string(data["pending_randao_commitments"]))
+	var decoded structs.BeaconStateEip8321
+	require.NoError(t, json.Unmarshal(response.Data, &decoded))
+	require.Equal(t, "123", decoded.Slot)
+	require.NotNil(t, decoded.Eth1Data)
+}
+
 func TestGetBeaconStateV2(t *testing.T) {
 	ctx := t.Context()
 	db := dbtest.SetupDB(t)

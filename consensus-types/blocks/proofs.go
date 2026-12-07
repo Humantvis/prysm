@@ -23,7 +23,6 @@ const (
 	signedExecutionPayloadBidFieldIndex = 10
 	parentBlockHashFieldIndex           = 0
 	executionPayloadBidFieldCount       = 12
-	executionPayloadBidFieldCountHeze   = 13
 	beaconBlockBodyFieldCount           = 13
 )
 
@@ -56,6 +55,8 @@ func ComputeBlockBodyFieldRoots(ctx context.Context, blockBody *BeaconBlockBody)
 		fieldRoots = make([][]byte, 12)
 	case version.Electra, version.Fulu, version.Gloas, version.Heze:
 		fieldRoots = make([][]byte, 13)
+	case version.Eip8321:
+		fieldRoots = make([][]byte, 15)
 	default:
 		return nil, fmt.Errorf("unknown block body version %s", version.String(blockBody.version))
 	}
@@ -209,6 +210,15 @@ func ComputeBlockBodyFieldRoots(ctx context.Context, blockBody *BeaconBlockBody)
 			return nil, err
 		}
 	}
+
+	if blockBody.version == version.Eip8321 {
+		copy(fieldRoots[13], blockBody.hashChainReveal[:])
+		root, err := ssz.MerkleizeListSSZProgressive(blockBody.randaoCommitmentRegistrations)
+		if err != nil {
+			return nil, err
+		}
+		copy(fieldRoots[14], root[:])
+	}
 	return fieldRoots, nil
 }
 
@@ -304,7 +314,7 @@ func ExecutionBlockHashProof(ctx context.Context, block interfaces.ReadOnlyBeaco
 	if err != nil {
 		return nil, err
 	}
-	bidFieldRoots, err := executionPayloadBidFieldRoots(block.Version(), signedBid.Bid())
+	bidFieldRoots, err := executionPayloadBidFieldRoots(signedBid.Bid())
 	if err != nil {
 		return nil, err
 	}
@@ -341,12 +351,8 @@ func ExecutionBlockHashProof(ctx context.Context, block interfaces.ReadOnlyBeaco
 	return append(proof, blockBodyProof...), nil
 }
 
-func executionPayloadBidFieldRoots(v int, bid interfaces.ROExecutionPayloadBid) ([][]byte, error) {
-	fieldCount := executionPayloadBidFieldCount
-	if v >= version.Heze {
-		fieldCount = executionPayloadBidFieldCountHeze
-	}
-	fieldRoots := make([][]byte, fieldCount)
+func executionPayloadBidFieldRoots(bid interfaces.ROExecutionPayloadBid) ([][]byte, error) {
+	fieldRoots := make([][]byte, executionPayloadBidFieldCount)
 	for index, value := range [][32]byte{bid.ParentBlockHash(), bid.ParentBlockRoot(), bid.BlockHash(), bid.PrevRandao()} {
 		fieldRoots[index] = value[:]
 	}
@@ -375,14 +381,6 @@ func executionPayloadBidFieldRoots(v int, bid interfaces.ROExecutionPayloadBid) 
 	fieldRoots[10] = commitmentsRoot[:]
 	executionRequestsRoot := bid.ExecutionRequestsRoot()
 	fieldRoots[11] = executionRequestsRoot[:]
-
-	if v >= version.Heze {
-		root, err := fixedByteVectorRoot(bid.InclusionListBits(), (fieldparams.InclusionListCommitteeSize+7)/8)
-		if err != nil {
-			return nil, err
-		}
-		fieldRoots[12] = root[:]
-	}
 	return fieldRoots, nil
 }
 
@@ -440,16 +438,19 @@ func progressiveContainerActiveFields(v int, container progressiveContainerType)
 
 	switch container {
 	case executionPayloadBidProgressiveContainer:
-		fieldCount := executionPayloadBidFieldCount
-		if v >= version.Heze {
-			fieldCount = executionPayloadBidFieldCountHeze
-		}
-		af := make([]bool, fieldCount)
+		af := make([]bool, executionPayloadBidFieldCount)
 		for i := range af {
 			af[i] = true
 		}
 		return af, nil
 	case beaconBlockBodyProgressiveContainer:
+		if v == version.Eip8321 {
+			af := make([]bool, beaconBlockBodyFieldCount+2)
+			for i := range af {
+				af[i] = true
+			}
+			return af, nil
+		}
 		af := make([]bool, beaconBlockBodyFieldCount)
 		for i := range af {
 			af[i] = true

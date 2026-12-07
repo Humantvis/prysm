@@ -90,8 +90,6 @@ func (f FieldIndex) String() string {
 		return "latestExecutionPayloadHeaderDeneb"
 	case LatestExecutionPayloadBid:
 		return "latestExecutionPayloadBid"
-	case LatestExecutionPayloadBidHeze:
-		return "latestExecutionPayloadBidHeze"
 	case NextWithdrawalIndex:
 		return "nextWithdrawalIndex"
 	case NextWithdrawalValidatorIndex:
@@ -132,6 +130,10 @@ func (f FieldIndex) String() string {
 		return "latestBlockHash"
 	case PayloadExpectedWithdrawals:
 		return "payloadExpectedWithdrawals"
+	case RandaoCommitments:
+		return "randaoCommitments"
+	case PendingRandaoCommitments:
+		return "pendingRandaoCommitments"
 	case PTCWindow:
 		return "ptcWindow"
 	default:
@@ -229,10 +231,14 @@ func (f FieldIndex) RealPosition() int {
 		return 41
 	case BuilderPendingWithdrawals:
 		return 42
-	case LatestExecutionPayloadBid, LatestExecutionPayloadBidHeze:
+	case LatestExecutionPayloadBid:
 		return 43
 	case PayloadExpectedWithdrawals:
 		return 44
+	case RandaoCommitments:
+		return 46
+	case PendingRandaoCommitments:
+		return 47
 	case PTCWindow:
 		return 45
 	default:
@@ -309,7 +315,8 @@ const (
 	LatestBlockHash               // Gloas: EIP-7732
 	PayloadExpectedWithdrawals    // Gloas: EIP-7732
 	PTCWindow                     // Gloas: EIP-7732
-	LatestExecutionPayloadBidHeze // Heze: EIP-7805
+	RandaoCommitments
+	PendingRandaoCommitments
 )
 
 // Enumerator keeps track of the number of states created since the node's start.
