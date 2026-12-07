@@ -513,7 +513,7 @@ index 3a6ef21..2fe05ef 100644
 +CONFIRMATION_BYZANTINE_THRESHOLD: 25
 +
 +# EIP-8321 Keccak feature on Gloas
-+EIP8321_FORK_VERSION: 0xe8322000
++EIP8321_FORK_VERSION: 0xe8321000
 +EIP8321_FORK_EPOCH: 18446744073709551615
 diff --git a/configs/minimal.yaml b/configs/minimal.yaml
 index 6738cab..34fdc0d 100644
@@ -1016,7 +1016,7 @@ index 6738cab..34fdc0d 100644
 +CONFIRMATION_BYZANTINE_THRESHOLD: 25
 +
 +# EIP-8321 Keccak feature on Gloas
-+EIP8321_FORK_VERSION: 0xe8322001
++EIP8321_FORK_VERSION: 0xe8321001
 +EIP8321_FORK_EPOCH: 18446744073709551615
 diff --git a/presets/mainnet/eip8321.yaml b/presets/mainnet/eip8321.yaml
 new file mode 100644
@@ -2343,7 +2343,7 @@ index 0000000..36e6fea
 +
 +| Name                   | Value                                 |
 +| ---------------------- | ------------------------------------- |
-+| `EIP8321_FORK_VERSION` | `Version("0xe8322000")`               |
++| `EIP8321_FORK_VERSION` | `Version("0xe8321000")`               |
 +| `EIP8321_FORK_EPOCH`   | `Epoch(18446744073709551615)` **TBD** |
 +
 +## Fork to EIP-8321

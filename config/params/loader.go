@@ -122,7 +122,7 @@ func UnmarshalConfig(yamlFile []byte, conf *BeaconChainConfig) (*BeaconChainConf
 		return nil, err
 	}
 	// A network config without EIP8321_FORK_VERSION would otherwise inherit the preset's value
-	// (0xe8322000 / 0xe8322001), which already belongs to the built-in mainnet / minimal config, and
+	// (0xe8321000 / 0xe8321001), which already belongs to the built-in mainnet / minimal config, and
 	// the config registry would reject the network as conflicting with it. Patch files applied on top
 	// of an existing config (no GENESIS_FORK_VERSION, conf given) keep the version they inherit.
 	if !hasEip8321ForkVersion && (startedFromPreset || hasGenesisForkVersion) {

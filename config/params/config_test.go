@@ -34,8 +34,8 @@ func TestEip8321Config(t *testing.T) {
 			require.Equal(t, cfg.Eip8321ForkEpoch, cfg.ForkVersionSchedule[[4]byte(cfg.Eip8321ForkVersion)])
 		})
 	}
-	require.DeepEqual(t, []byte{0xe8, 0x32, 0x20, 0}, params.MainnetConfig().Eip8321ForkVersion)
-	require.DeepEqual(t, []byte{0xe8, 0x32, 0x20, 1}, params.MinimalSpecConfig().Eip8321ForkVersion)
+	require.DeepEqual(t, []byte{0xe8, 0x32, 0x10, 0}, params.MainnetConfig().Eip8321ForkVersion)
+	require.DeepEqual(t, []byte{0xe8, 0x32, 0x10, 1}, params.MinimalSpecConfig().Eip8321ForkVersion)
 }
 
 func TestConfig_OverrideBeaconConfig(t *testing.T) {

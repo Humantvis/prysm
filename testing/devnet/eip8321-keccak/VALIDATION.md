@@ -40,3 +40,7 @@ The profile's network fork version intentionally differs from the built-in prese
 ## Cross-client interoperability
 
 Cross-client Gloas/Keccak interoperability remains to be tested with matching client builds and a shared configuration. The two-node run above validates a local Prysm network; the separate image workflow supplies native AMD64/ARM64 builds for further testing.
+
+## Grandine vectors
+
+The Prysm EIP-8321 mainnet suite passed using the published v1.7.0-eip8321.2 archive. The minimal suite passed after replacing only the two activate-and-partial-withdrawal cases with fixtures regenerated from Grandine commit ab56a699242352232ead836432affdb7896b6214 using grandine-withdrawal-fixtures.patch. The original minimal archive fails those two cases because its fixture inserts a validator without the matching empty RANDAO commitment. The updated Kurtosis profile uses 0xe8321038 and still needs a live network run.

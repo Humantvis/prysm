@@ -10,7 +10,7 @@ The feature fork upgrades **Gloas directly**, preserving its state and block fie
 - Consensus specifications base: `ethereum/consensus-specs` commit `02c6914d339734be9aacc6c1cb627970b27c4cd4`.
 - The EIP feature was ported from consensus-specs commit `460fd37c3a58f6baf8a9a285d2adf71c4f818929` and adapted by the included `consensus-specs.patch`.
 
-These are course feature specifications, not an upstream release of Keccak EIP-8321. The default fork versions are provisionally `0xe8322000` (mainnet preset) and `0xe8322001` (minimal preset). All clients in an interoperability network must share the same explicit version, activation epoch, presets and protocol rules.
+These are course feature specifications, not an upstream release of Keccak EIP-8321. The default fork versions are `0xe8321000` (mainnet preset) and `0xe8321001` (minimal preset). All clients in an interoperability network must share the same explicit version, activation epoch, presets and protocol rules.
 
 ## Generate the vectors
 
@@ -45,6 +45,8 @@ bazel test \
 
 This local vector tree supplies the Task 3 EIP tests only. Use the normal upstream vector archive for tests of other forks.
 
+See [Grandine vectors in VALIDATION.md](VALIDATION.md#grandine-vectors) for the shared archive test results and the two-fixture generator patch.
+
 ## Images and interoperability
 
 Keep the existing Heze/BLAKE3 `eip8321-minimal` images unchanged. Task 3 requires separately tagged images and a Gloas-based network configuration. Both the beacon node and validator must use the new implementation. The validator needs its beacon REST endpoint and `--beacon-rpc-provider=<beacon-service>:4000` for gRPC.
@@ -53,7 +55,7 @@ Passing local tests or running two Prysm nodes does not establish interoperabili
 
 ## Two-node local smoke test
 
-The included profile has two Prysm beacon/validator pairs, 64 validators each, and Geth execution clients. Genesis starts in Gloas, EIP-8321 activates at epoch 4 with network version `0xe8322101`, and Heze stays disabled. The network version is distinct from the built-in preset versions. The Geth image supports the required development Engine API; its image tag does not select the active consensus fork.
+The included profile has two Prysm beacon/validator pairs, 64 validators each, and Geth execution clients. Genesis starts in Gloas, EIP-8321 activates at epoch 4 with network version `0xe8321038`, and Heze stays disabled. The network version is distinct from the built-in preset versions. The Geth image supports the required development Engine API; its image tag does not select the active consensus fork.
 
 Requirements: Docker Desktop with Linux containers, Git and Kurtosis. The PowerShell scripts accept `-KurtosisPath` for an installed CLI; the local workspace fallback is `.tools/kurtosis-1.23/kurtosis.exe`. Package preparation uses a separate `ethereum-package-task3` checkout at `5795b77e65235ad223d4d3b413b2739190bf60cc`, patched with this folder's `ethereum-package.patch`.
 

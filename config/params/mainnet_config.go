@@ -235,7 +235,7 @@ var mainnetBeaconConfig = &BeaconChainConfig{
 	BeaconStateEip8321FieldCount:     48,
 	CommitmentRegistrationDelay:      3,
 	MaxRandaoCommitmentRegistrations: 128,
-	Eip8321ForkVersion:               []byte{0xe8, 0x32, 0x20, 0},
+	Eip8321ForkVersion:               []byte{0xe8, 0x32, 0x10, 0},
 	Eip8321ForkEpoch:                 math.MaxUint64,
 
 	// Slasher related values.
@@ -445,7 +445,7 @@ func FillTestVersions(c *BeaconChainConfig, b byte) {
 	c.FuluForkVersion = make([]byte, fieldparams.VersionLength)
 	c.GloasForkVersion = make([]byte, fieldparams.VersionLength)
 	c.HezeForkVersion = make([]byte, fieldparams.VersionLength)
-	c.Eip8321ForkVersion = []byte{0xe8, 0x32, 0x20, b}
+	c.Eip8321ForkVersion = []byte{0xe8, 0x32, 0x10, b}
 
 	c.GenesisForkVersion[fieldparams.VersionLength-1] = b
 	c.AltairForkVersion[fieldparams.VersionLength-1] = b

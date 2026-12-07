@@ -18,7 +18,7 @@ network_params:
   gloas_fork_epoch: 0
   heze_fork_epoch: 18446744073709551615
   eip8321_fork_epoch: 4
-  eip8321_fork_version: '0xe8322101'
+  eip8321_fork_version: '0xe8321038'
 
 additional_services: []
 wait_for_finalization: false
